@@ -1,0 +1,361 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>DA Dumpling 🥟</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#fff7f0;color:#49332d;font-family:Arial,sans-serif}
+
+header{background:#8e4539;color:white;text-align:center;padding:28px 15px}
+
+header h1{font-size:32px;margin:0}
+
+header p{margin:8px 0 0}
+
+main{max-width:650px;margin:auto;padding:16px}
+
+.card{background:white;border-radius:16px;padding:17px;margin:14px 0;box-shadow:0 3px 12px #8e453911}
+
+h2{font-size:19px;margin-top:0}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.stat{background:#fff0e5;padding:15px;border-radius:12px}
+
+.stat b{font-size:23px;display:block;margin-top:5px}
+
+button{border:0;border-radius:10px;padding:12px 15px;background:#984d3d;color:white;font-weight:bold;cursor:pointer;margin:4px 2px}
+
+button:disabled{opacity:.4}
+
+.menu{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #eee;padding:12px 0}
+
+.menu:last-child{border:0}
+
+.small{color:#987c70;font-size:13px}
+
+#message{background:#fff0e5;padding:12px;border-radius:10px;min-height:42px}
+
+footer{text-align:center;padding:25px;color:#987c70}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>🥟 DA DUMPLING</h1>
+
+<p>Your little dumpling business starts here!</p>
+
+</header>
+
+<main>
+
+<div class="card">
+
+<h2>🏪 My Dumpling Shop</h2>
+
+<div class="stats">
+
+<div class="stat">💰 Balance<b id="money">$100</b></div>
+
+<div class="stat">⭐ Reputation<b id="rep">0</b></div>
+
+<div class="stat">🍜 Customers<b id="customers">0</b></div>
+
+<div class="stat">📈 Level<b id="level">1</b></div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>📦 Ingredient Stock</h2>
+
+<div id="stock"></div>
+
+<button onclick="buy()">🛒 Buy Ingredient Package ($20)</button>
+
+<p class="small">Package: 5 dumplings, 5 noodles, 5 original soup, 5 spicy soup and 5 chili oil.</p>
+
+</div>
+
+<div class="card">
+
+<h2>🍜 Our Menu</h2>
+
+<div class="menu"><span>Original Dumpling Soup</span><b>$4.00</b></div>
+
+<div class="menu"><span>Spicy Dumpling Soup</span><b>$4.50</b></div>
+
+</div>
+
+<div class="card">
+
+<h2>👩🏻‍🍳 Kitchen</h2>
+
+<p class="small">Choose which soup you want to prepare.</p>
+
+<button onclick="cook('original')">🍜 Cook Original</button>
+
+<button onclick="cook('spicy')">🌶️ Cook Spicy</button>
+
+<p>Prepared bowls: <b id="prepared">0</b></p>
+
+<div id="orders"></div>
+
+</div>
+
+<div class="card">
+
+<h2>💵 Shop Counter</h2>
+
+<button onclick="sell()">Serve Customer & Sell</button>
+
+<p class="small">Customers will buy your prepared dumpling soup!</p>
+
+</div>
+
+<div class="card">
+
+<h2>📢 Shop Notifications</h2>
+
+<div id="message">Welcome to DA Dumpling! Start by buying ingredients. 🥟</div>
+
+</div>
+
+<div class="card">
+
+<h2>🏆 Business Progress</h2>
+
+<p>Next level: Earn $200 in total sales.</p>
+
+<p>Total sales: <b id="sales">$0</b></p>
+
+<button onclick="resetGame()">Reset Game</button>
+
+</div>
+
+</main>
+
+<footer>🥟 DA Dumpling · Version 1.0</footer>
+
+<script>
+
+let s=JSON.parse(localStorage.getItem('daDumpling'))||{
+
+money:100,rep:0,customers:0,level:1,
+
+dumpling:0,noodles:0,original:0,spicy:0,chili:0,
+
+preparedOriginal:0,preparedSpicy:0,sales:0
+
+};
+
+function save(){
+
+ localStorage.setItem('daDumpling',JSON.stringify(s));
+
+ render();
+
+}
+
+function msg(t){
+
+ document.getElementById('message').textContent=t;
+
+}
+
+function render(){
+
+ document.getElementById('money').textContent='$'+s.money.toFixed(2);
+
+ document.getElementById('rep').textContent=s.rep;
+
+ document.getElementById('customers').textContent=s.customers;
+
+ document.getElementById('level').textContent=s.level;
+
+ document.getElementById('sales').textContent='$'+s.sales.toFixed(2);
+
+ document.getElementById('prepared').textContent=s.preparedOriginal+s.preparedSpicy;
+
+ document.getElementById('stock').innerHTML=
+
+ '🥟 Dumplings: '+s.dumpling+'<br>🍜 Noodles: '+s.noodles+
+
+ '<br>🥣 Original Soup: '+s.original+
+
+ '<br>🌶️ Spicy Soup: '+s.spicy+
+
+ '<br>🫙 Chili Oil: '+s.chili;
+
+ document.getElementById('orders').textContent=
+
+ 'Original bowls: '+s.preparedOriginal+' | Spicy bowls: '+s.preparedSpicy;
+
+}
+
+function buy(){
+
+ if(s.money<20){
+
+ msg('Not enough money! Keep selling first.');
+
+ return;
+
+ }
+
+ s.money-=20;
+
+ s.dumpling+=5;
+
+ s.noodles+=5;
+
+ s.original+=5;
+
+ s.spicy+=5;
+
+ s.chili+=5;
+
+ msg('Ingredients purchased! Your kitchen is ready. 🥟');
+
+ save();
+
+}
+
+function cook(type){
+
+ if(s.dumpling<1||s.noodles<1){
+
+ msg('Not enough dumplings or noodles! Buy ingredients first.');
+
+ return;
+
+ }
+
+ if(type==='original'){
+
+ if(s.original<1){
+
+ msg('No original soup base left!');
+
+ return;
+
+ }
+
+ s.original--;
+
+ s.preparedOriginal++;
+
+ }else{
+
+ if(s.spicy<1||s.chili<1){
+
+ msg('Need spicy soup base and chili oil!');
+
+ return;
+
+ }
+
+ s.spicy--;
+
+ s.chili--;
+
+ s.preparedSpicy++;
+
+ }
+
+ s.dumpling--;
+
+ s.noodles--;
+
+ msg('Delicious '+type+' dumpling soup prepared! 🍜');
+
+ save();
+
+}
+
+function sell(){
+
+ if(s.preparedOriginal+s.preparedSpicy<1){
+
+ msg('No prepared food! Cook first.');
+
+ return;
+
+ }
+
+ if(s.preparedOriginal>0){
+
+ s.preparedOriginal--;
+
+ s.money+=4;
+
+ s.sales+=4;
+
+ }else{
+
+ s.preparedSpicy--;
+
+ s.money+=4.5;
+
+ s.sales+=4.5;
+
+ }
+
+ s.customers++;
+
+ s.rep++;
+
+ if(s.sales>=200&&s.level===1){
+
+ s.level=2;
+
+ msg('Congratulations! You reached Level 2! 🎉');
+
+ }else{
+
+ msg('Order served! Money earned. Thank you, customer! ❤️');
+
+ }
+
+ save();
+
+}
+
+function resetGame(){
+
+ if(confirm('Reset all your shop progress?')){
+
+ localStorage.removeItem('daDumpling');
+
+ location.reload();
+
+ }
+
+}
+
+render();
+
+</script>
+
+</body>
+
+</html>
